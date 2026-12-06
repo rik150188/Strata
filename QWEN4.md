@@ -97,13 +97,13 @@ This downloads about 1.7 GB (about 6.6 GB installed) into `~/rocm-sdk`. Nothing 
 ### 3. Get the source and build the engine
 
 ```bash
-git clone -b qwen4-r9700 <REPO_URL> ~/strata-qwen4
+git clone -b qwen4-r9700 https://github.com/rik150188/Strata.git ~/strata-qwen4
 cd ~/strata-qwen4
 tools/qwen4/build-amd.sh ~/rocm-sdk
 ```
 
-Replace `<REPO_URL>` with the address of this repository (on GitHub: the green "Code" button). As written, the
-line stops at once with an error, so it never clones from a wrong address.
+This is a fork of [Niko1221/Strata](https://github.com/Niko1221/Strata); the branch `qwen4-r9700` holds the Qwen4
+files described here.
 
 The script builds `build-q4lite/strata` for one model shape (`q4_lite` = Qwen4 35B-A3B) and one card type
 (`gfx1201`). It ends with `built: ... (model shape: q4_lite)` and the two library folders for the config.
@@ -359,7 +359,7 @@ Engine VRAM = the card's used memory with the engine loaded minus just before th
 
 Conditions:
 
-- AMD Radeon AI PRO R9700 (32 GB), 6 Dec 2026. Other programs (desktop, a game, a small model) already used about
+- AMD Radeon AI PRO R9700 (32 GB), 6 Dec 2026. Desktop and other programs already used about
   9.6-9.9 GB of the card.
 - Thinking off, temperature 0, 32K context, `--vram-reserve-mib 3072`.
 - "Chat" and "agent" are decode speeds from upstream's `terminal/tools/strata_bench.py --runs 3` (median).
