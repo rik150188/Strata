@@ -1,0 +1,23 @@
+strata-qwen4, branch qwen4-r9700
+
+This is a fork of Strata (https://github.com/Niko1221/Strata) at upstream main commit
+209be8e612f987e3f1ccb76f74e2dd16368106eb (engine 0.1.75.2, 2026-12-05).
+Strata is Copyright (c) 2026 Niko1221 and the Strata contributors, under the MIT License (see LICENSE).
+
+On top of upstream this branch has:
+  - one commit by cobra91: the IQ2_XXS / IQ2_XS / IQ2_S down entries of the expert kernels
+    (the commit of upstream pull request #7896, unchanged, author kept);
+  - three commits by AI Run Lab: parity tests at the Qwen4 shape, the two Python lists that mirror the kernel
+    lists, a fix for native_expert_parity --load-check, and an exact IQ1_S -> IQ1_M step in
+    terminal/tools/qwen4_split_gguf.py;
+  - one commit by AI Run Lab: QWEN4.md, tools/qwen4/ and configs/qwen4/ (a how-to, two helper scripts and
+    example configs).
+These changes are released under the same MIT License. QWEN4.md lists them.
+
+Code under engine/third_party/ keeps its own licence files (for example ggml and llama.cpp's gguf-py: MIT).
+
+This repository contains no model weights. The model files that QWEN4.md downloads are published by others
+under their own licences (Apache-2.0 when this was written; check each model card):
+  - Qwen/Qwen4-35B-A3B                       the Qwen team
+  - unsloth/Qwen4-35B-A3B-GGUF                Unsloth (UD-Q4_K_S and the MTP sidecar)
+  - ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF    ISTA-DASLab (GSQ-RCO quantization)

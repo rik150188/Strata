@@ -1,0 +1,33 @@
+{
+  "exe": "/home/YOU/strata-qwen4/build-q4lite/strata",
+  "cwd": "/home/YOU/strata-qwen4",
+  "backend": "hip",
+  "arch": "qwen4exp_q4_lite",
+  "model_name": "qwen4-35b-a3b-ud-q4_k_s",
+  "tokenizer": "/home/YOU/models/qwen4/unsloth-q4_k_s/pack/tokenizer",
+  "args": [
+    "--pack", "/home/YOU/models/qwen4/unsloth-q4_k_s/pack",
+    "--native", "/home/YOU/models/qwen4/unsloth-q4_k_s/trunk40.gguf",
+    "--native-dense-gguf", "/home/YOU/models/qwen4/unsloth-q4_k_s/trunk40.gguf",
+    "--ple-gguf", "/home/YOU/models/qwen4/gguf-unsloth/UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf",
+    "--expert-profile", "/home/YOU/models/qwen4/expert-profile-40x256.bin",
+    "--expert-cache", "auto",
+    "--prefill", "4096",
+    "--max-context", "32768",
+    "--kv", "fp16",
+    "--mtp", "/home/YOU/models/qwen4/mtp-unsloth",
+    "--spec", "3",
+    "--spec-min-p", "0.5",
+    "--vram-reserve-mib", "1024",
+    "--ple-io", "direct"
+  ],
+  "env": {
+    "STRATA_NO_ARENA_THP": "1"
+  },
+  "lib_dirs": [
+    "<SP>/_rocm_sdk_libraries/lib",
+    "<SP>/_rocm_sdk_core/lib"
+  ],
+  "log": "/home/YOU/models/qwen4/engine-q4_k_s-16gb.log",
+  "host": "127.0.0.1"
+}
