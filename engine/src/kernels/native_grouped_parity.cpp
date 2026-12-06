@@ -415,6 +415,12 @@ int main(int argc, char** argv) {
     // Qwen4-35B-A3B's UD-IQ2_* files: IQ2_XXS / IQ2_XS / IQ2_S gate/up with the same three as downs, at the model's 2048 x 512
     for (int gu : {16, 17, 22})
         for (int dt : {16, 17, 22}) check(gu, dt, 2048, 512, s, rng);
+    // ISTA-DASLab's GSQ-RCO Qwen4-35B-A3B GGUFs at the same shape: every other pair of the gate/up types they use (IQ1_M,
+    // which holds their IQ1_S layers' values exactly; IQ2_XXS IQ2_XS IQ2_S IQ3_XXS IQ3_S) and their IQ down types (the same
+    // without IQ1_M).  The 9 IQ2/IQ2 pairs are above.  Last, so the checks above keep their random data.
+    for (int gu : {29, 16, 17, 22, 18, 21})
+        for (int dt : {16, 17, 22, 18, 21})
+            if (!((gu == 16 || gu == 17 || gu == 22) && (dt == 16 || dt == 17 || dt == 22))) check(gu, dt, 2048, 512, s, rng);
     if (do_bench) bench(s, rng);
     std::printf("native_grouped_parity: %d failures\n", g_fail);
     cudaStreamDestroy(s);
