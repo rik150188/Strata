@@ -380,7 +380,7 @@ Conditions:
 
 What MTP did here:
 
-- Writing got 1.5-1.7 times faster. 78% of the drafted tokens were accepted.
+- Writing got 1.4-1.7 times faster (IQ2_S 1.5-1.7, IQ3_XXS 1.4-1.7). 76-78% of the drafted tokens were accepted.
 - It costs about 0.7 GB of VRAM, and prompt reading gets 18-20% slower (27-30% at the 1024 budget).
 - With all experts on the card, the text was byte-identical with MTP on and off (temperature 0, 6 prompts), and a
   48-question exact-answer check scored 38 of 48 both ways. With a partial expert cache (budget 1024) the text can
