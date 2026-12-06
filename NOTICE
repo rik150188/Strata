@@ -10,8 +10,8 @@ On top of upstream this branch has:
   - three commits by AI Run Lab: parity tests at the Qwen4 shape, the two Python lists that mirror the kernel
     lists, a fix for native_expert_parity --load-check, and an exact IQ1_S -> IQ1_M step in
     terminal/tools/qwen4_split_gguf.py;
-  - one commit by AI Run Lab: QWEN4.md, tools/qwen4/ and configs/qwen4/ (a how-to, two helper scripts and
-    example configs).
+  - two commits by AI Run Lab: QWEN4.md, tools/qwen4/ and configs/qwen4/ (a how-to, two helper scripts and
+    example configs), and the measured route 2 numbers with one more example config.
 These changes are released under the same MIT License. QWEN4.md lists them.
 
 Code under engine/third_party/ keeps its own licence files (for example ggml and llama.cpp's gguf-py: MIT).

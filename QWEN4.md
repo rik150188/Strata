@@ -32,7 +32,7 @@ the model files are not yet in RAM.
 
 ## What this branch changes
 
-Five commits on top of upstream main:
+Six commits on top of upstream main:
 
 1. **IQ2 down kernels** (cobra91, upstream pull request #7896, unchanged). The expert kernels take IQ2_XXS, IQ2_XS and
    IQ2_S as "down" weights. The ISTA files need them.
@@ -44,6 +44,8 @@ Five commits on top of upstream main:
    for bit. Files without IQ1_S are written byte for byte as before.
 4. **One more Python list** (AI Run Lab): `terminal/strata_control/q36_types.py` mirrors the kernel list again.
 5. **This file, `tools/qwen4/` and `configs/qwen4/`** (AI Run Lab): a build script, a start script and example configs.
+6. **Route 2 measurements** (AI Run Lab): the route 2 speed table, the `route2-q4_k_s-15gb` example and the findings of
+   a second test from a clean clone.
 
 Route 3 needs commits 1-4. Route 2 (Unsloth) uses no expert type that they add: its experts are Q4_K or IQ4_XS
 (gate/up) and Q5_K (down), which upstream main already takes. We ran route 2 only on this branch, not on plain main.
@@ -77,7 +79,8 @@ sudo usermod -aG render,video "$USER"
 
 Log out and back in after `usermod`. Your account can then use the card (`/dev/kfd`, `/dev/dri`).
 If `usermod` says that group `render` does not exist, run `sudo usermod -aG video "$USER"` instead. We saw that
-message in a bare Ubuntu container without that group; the alternative is not tested by us.
+message in a bare Ubuntu container without that group. There the `video` line ran without an error; whether the card
+then works for your account is not tested by us.
 The amdgpu driver is already part of the Ubuntu kernel. Upstream asks for CMake 3.24 or newer.
 
 ### 2. Install AMD's ROCm SDK (no sudo)
@@ -257,7 +260,8 @@ SP=$(dirname "$(~/rocm-sdk/bin/rocm-sdk path --root)")
 sed -e "s#/home/YOU#$HOME#g" -e "s#<SP>#$SP#g" configs/qwen4/route3-ista-iq2_s.example.json > ~/models/qwen4/qwen4.json
 ```
 
-For route 2 use `route2-q4_k_s.example.json` instead. The table below lists all seven.
+For route 2 use `route2-q4_k_s-15gb.example.json` or `route2-q4_k_s.example.json` instead (see the table below; it
+lists all eight).
 
 What the parts of a config mean:
 
@@ -291,7 +295,7 @@ tools/qwen4/start.sh ~/models/qwen4/qwen4.json
 This runs upstream's server (`terminal/serve/server.py`) on `http://127.0.0.1:8095/v1` (OpenAI-style API).
 A second argument picks another port: `tools/qwen4/start.sh ~/models/qwen4/qwen4.json 8096`.
 The script refuses a config that still has `/home/YOU` or `<SP>` in it. Stop the server with Ctrl+C.
-An ISTA model loaded in about 12 s on our machine.
+An ISTA model loaded in 11-15 s on our machine, Unsloth Q4_K_S in 23-34 s.
 
 ### 9. Check that it answers, and that MTP is on
 
@@ -325,16 +329,25 @@ thinking off.
 | `route3-ista-iq2_s` | ISTA IQ2_S | ISTA's own | `auto` (all 10,240 fitted) | 3072 MiB | 13.6 GiB (13,892 MiB) |
 | `route3-ista-iq3_xxs` | ISTA IQ3_XXS | ISTA's own | `auto` (all 10,240 fitted) | 3072 MiB | 15.6 GiB (15,932 MiB) |
 | `route3-ista-iq2_s-16gb` | ISTA IQ2_S | ISTA's own | `auto` | 1024 MiB | not tested (for a 16 GB card) |
-| `route3-ista-iq2_s-small` | ISTA IQ2_S | ISTA's own | budget `1024` (1,401 experts) | 1024 MiB | 5.4 GiB (5,579 MiB), measured with a 3072 MiB reserve |
-| `route2-q4_k_s` | Unsloth UD-Q4_K_S | Unsloth sidecar (Q8_0) | `auto` | 3072 MiB | TODO (GPU step) |
+| `route3-ista-iq2_s-small` | ISTA IQ2_S | ISTA's own | budget `1024` (1,401 experts) | 1024 MiB | 5.4 GiB (5,580 MiB) |
+| `route2-q4_k_s` | Unsloth UD-Q4_K_S | Unsloth sidecar (Q8_0) | `auto` | 3072 MiB | about 23-24 GiB with all experts (estimate, not measured); see below |
+| `route2-q4_k_s-15gb` | Unsloth UD-Q4_K_S | Unsloth sidecar (Q8_0) | budget `5632` (5,671 experts) | 3072 MiB | 15.2 GiB (15,514 MiB) |
 | `route2-q4_k_s-16gb` | Unsloth UD-Q4_K_S | Unsloth sidecar (Q8_0) | `auto` | 1024 MiB | not tested (for a 16 GB card) |
-| `route2-q4_k_s-small` | Unsloth UD-Q4_K_S | Unsloth sidecar (Q8_0) | budget `1024` | 1024 MiB | TODO (GPU step) |
+| `route2-q4_k_s-small` | Unsloth UD-Q4_K_S | Unsloth sidecar (Q8_0) | budget `1024` (1,031 experts) | 1024 MiB | 7.0 GiB (7,139 MiB) |
 
-All seven use a 32K context, `--spec 3 --spec-min-p 0.5` and `--ple-io direct`.
+All eight use a 32K context, `--spec 3 --spec-min-p 0.5` and `--ple-io direct`.
 Engine VRAM = the card's used memory with the engine loaded minus just before the start (1 GiB = 1,024 MiB).
 
 - **32 GB card (R9700):** `route3-ista-iq2_s` is the fastest we measured. `route3-ista-iq3_xxs` is slightly more
   accurate on ISTA's own benchmarks and uses 2 GB more.
+- **Route 2 on a 32 GB card:** `route2-q4_k_s` (all experts) needs the card nearly to itself. We could not measure it:
+  other programs used 10.8 GB of our card. There `auto` took 19.8 GiB (20,239 MiB, 10,166 of the 10,240 experts),
+  the card ran full during the load and the tests, and writing fell to 1-15 tok/s. The estimate of 23-24 GiB is the
+  `-15gb` run's 5.2 GiB for everything except the experts, plus 18.0 GiB for all 10,240 experts. If other programs use
+  your card, start from `route2-q4_k_s-15gb` (measured, below) and raise the budget step by step.
+- **`auto` and other programs:** `auto` leaves `--vram-reserve-mib` free at the start. Later, the engine's prompt
+  buffers and other programs can use up that room. Keep an eye on the card's free memory the first time; a full
+  card makes the engine very slow.
 - **16 GB card (RX 9070, 9070 XT):** start from a `-16gb` example. It is the all-experts example with a 1024 MiB
   reserve, so `auto` uses what is free on your card. **Not tested by us.** Check the log for
   `draft layer loaded` (step 9).
@@ -380,8 +393,33 @@ ISTA-DASLab's own numbers: IQ2_S keeps 96.8% and IQ3_XXS 99.6% of the full model
 
 ### Speed (route 2)
 
-TODO (GPU step): Unsloth UD-Q4_K_S with the MTP sidecar on build `qwen4-r9700`; `route2-q4_k_s` and
-`route2-q4_k_s-small`, the same conditions and tools as route 3. Not measured yet.
+Unsloth UD-Q4_K_S with its MTP sidecar, on the same build, card, day, tools and settings as route 3. Two things differ:
+
+- All experts did not fit beside the other programs on our card, so these are fixed budgets (`route2-q4_k_s-15gb`
+  and `route2-q4_k_s-small`). Route 3 above had all experts on the card, so the two tables do not compare directly.
+- RAM: the engine asks for about 22 GiB of free RAM for its copy of the experts (its own log line: 18 GiB of experts
+  plus 4 GiB). Our test server had a 20 GiB memory limit, so the engine kept what fitted in RAM and read the rest from
+  the SSD. At budget 5632 all experts that were not on the card were in RAM (9.6 GiB). At budget 1024, 13.9 GiB were
+  in RAM and about 2.3 GiB came from the SSD while it ran. A PC with more free RAM may be faster at budget 1024 (not
+  measured).
+
+| Config | MTP | Engine VRAM | Chat tok/s | Agent tok/s | Code tok/s | Prose tok/s | 4K / 16K prompt tok/s |
+|---|---|---|---|---|---|---|---|
+| Q4_K_S, budget 5632 | on | 15.2 GiB | **86.4** | **94.9** | **107.5** | **102.6** | 3,637 / 3,744 |
+| Q4_K_S, budget 5632 | off | 14.0 GiB | 57.0 | 64.9 | 65.6 | 65.0 | 2,789 / 2,634 |
+| Q4_K_S, budget 1024 | on | 7.0 GiB | **34.1** | **37.3** | **39.8** | **37.8** | 1,206 / 1,541 |
+| Q4_K_S, budget 1024 | off | 5.9 GiB | 28.9 | 28.0 | 28.8 | 28.7 | 1,265 / 1,610 |
+
+What MTP did here:
+
+- Writing got 1.5-1.6 times faster at budget 5632 and 1.2-1.4 times faster at budget 1024. 76% of the drafted
+  tokens were accepted.
+- Unsloth's Q8_0 drafter costs about 1.1 GiB of VRAM (1,146-1,179 MiB).
+- Prompt reading was 4-5% slower with MTP at budget 1024. At budget 5632 it was faster with MTP; we cannot explain
+  that. The run without MTP was the first of the series (a colder start is our guess, not checked).
+- With only part of the experts on the card the text can differ from one ask to the next even without MTP (2 of 6
+  prompts repeated byte for byte without MTP), so the byte-identical check does not apply here. With all experts on
+  the card we could not run route 2.
 
 ## Is MTP working? Other checks
 
@@ -410,6 +448,10 @@ Then, in the config: remove `"backend"` and `"lib_dirs"`. Commit 1 (#7896) was t
 
 ## Notes
 
+- If the engine stops at the start with `LLVM ERROR: IO failure on output stream` (for example "Disk quota
+  exceeded"), the temporary folder is full. The engine writes temporary files while it starts. Free some space in
+  `/tmp`, or start it with `TMPDIR=<a folder with free space> tools/qwen4/start.sh ...`. We saw this once on our
+  machine.
 - A hand-built engine has no hipBLASLt tuning table, so prompt reading uses plain hipBLAS (upstream's
   docs/AMD_HIP.md). Our measured build had none either.
 - Upstream's own Qwen4 page is `docs/QWEN4_35B.md` (3x Tesla V100). Its MTP section uses
