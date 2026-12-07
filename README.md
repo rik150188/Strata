@@ -1,3 +1,21 @@
+> **This branch, `qwen4-r9700`, adds a tested recipe for Qwen4-35B-A3B with MTP on an AMD Radeon AI PRO R9700 under Linux.**
+> Read [QWEN4.md](QWEN4.md) first. The same steps as a guide, with all three routes (Strata's own installer, Unsloth's
+> UD-Q4_K_S file, and ISTA-DASLab's GSQ-RCO files), are on AI Run Lab:
+> [airunlab.com/en/local-ai/qwen4-strata](https://airunlab.com/en/local-ai/qwen4-strata/).
+>
+> Measured on one R9700 (32 GB): ISTA GSQ-RCO IQ2_S with MTP wrote 154.0 tokens per second of code and 128.9 in chat,
+> with 13.6 GiB of VRAM (thinking off, temperature 0, all experts on the card; full conditions in QWEN4.md).
+> Windows and NVIDIA are not tested by us.
+>
+> Upstream has taken the benchmark from #8499, our parity tests (which it extended with native IQ1_S) and the opt-in
+> split option from #8498 into its tree for the next engine, where the IQ1_S layers run natively on CUDA and HIP and
+> Strata's own builds for the ISTA IQ2_S and IQ3_XXS files (CUDA and HIP only) are planned
+> ([comment on #8499](https://github.com/Niko1221/Strata/pull/8499#issuecomment-7475087544), 7 Dec 2026). Once that
+> engine is released, Strata itself should run those two files on CUDA and HIP, and this branch is no longer needed
+> for them.
+>
+> Everything below this box is the README of upstream [Strata](https://github.com/Niko1221/Strata), unchanged.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="app/host/public/brand/strata-lockup-dark.svg">

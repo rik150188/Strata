@@ -389,7 +389,9 @@ What MTP did here:
 - Unsloth's Q8_0 drafter with the ISTA IQ2_S model accepted the same 78% and was 1-3% faster (within the noise), for
   about 0.4 GB more VRAM. ISTA's own drafter needs no extra download, so the route 3 examples use it.
 
-ISTA-DASLab's own numbers: IQ2_S keeps 96.8% and IQ3_XXS 99.6% of the full model's task average.
+ISTA-DASLab's own numbers (model card of 6 Dec 2026, five benchmarks at reasoning effort xhigh): IQ2_S keeps 95.3% and
+IQ3_XXS 100.2% of the full model's task average. ISTA calls the 1.4-point gap between IQ3_XXS and IQ3_S noise; the
+0.17-point lead of IQ3_XXS over the full model is smaller still, so IQ3_XXS is level with it, not better.
 
 ### Speed (route 2)
 
