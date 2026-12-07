@@ -14,6 +14,13 @@
 > engine is released, Strata itself should run those two files on CUDA and HIP, and this branch is no longer needed
 > for them.
 >
+> **LoRA adapters (7 Dec 2026):** branch [`lora-qwen4`](https://github.com/rik150188/Strata/tree/lora-qwen4) brings
+> agrogov's LoRA support (#3267) up to date with `main` and adds the output head (`output.weight`) and the MTP draft
+> head, so Qwen4 adapters like the ones asked for in #8232 (for example LPFchan's Multilingual-Fix) load and can be
+> switched off per request. It is offered to #3267 as [agrogov/Strata#4](https://github.com/agrogov/Strata/pull/4);
+> this branch does not include it. Step by step, with measurements (stray Chinese characters 17 to 0 in greedy answers,
+> at most 2.5% slower): [airunlab.com/en/local-ai/qwen4-strata-lora](https://airunlab.com/en/local-ai/qwen4-strata-lora/).
+>
 > Everything below this box is the README of upstream [Strata](https://github.com/Niko1221/Strata), unchanged.
 
 <p align="center">
