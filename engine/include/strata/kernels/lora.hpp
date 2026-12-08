@@ -4,6 +4,7 @@
 //
 //   GDN layers:  ssm_out.weight       (ssm_value_dim -> n_embd)
 //   QSA layers:  attn_output.weight   (n_head * head_dim -> n_embd)
+//   and the QSA layers' attn_q / attn_k / attn_v (n_embd -> their rows; PEFT's q/k/v_proj), on the mixer's output
 //
 // For layer l with an adapter there, the projection's output y = W x becomes
 //
@@ -62,7 +63,10 @@ enum class LoraTarget : int64_t {
     kMixerOut = 0,   ///< blk.<l>.ssm_out.weight (GDN) / blk.<l>.attn_output.weight (QSA)
     kHead = 1,       ///< output.weight (n_embd -> n_vocab), layer 0 only
     kDraftHead = 2,  ///< the MTP draft head's rows of output.weight (its token subset), made by lora_add_rows
-    kCount = 3,
+    kAttnQ = 3,      ///< blk.<l>.attn_q.weight (QSA: n_embd -> n_head * 2 * head_dim, the q|gate rows), on the mixer's output
+    kAttnK = 4,      ///< blk.<l>.attn_k.weight (QSA: n_embd -> n_head_kv * head_dim)
+    kAttnV = 5,      ///< blk.<l>.attn_v.weight (QSA: n_embd -> n_head_kv * head_dim)
+    kCount = 6,
 };
 
 struct Lora {

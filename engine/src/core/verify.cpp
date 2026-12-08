@@ -2415,10 +2415,15 @@ bool Verifier::record_window(int T, cudaStream_t cs, std::string& err) {
                 if (!q8_attn) quant_in(xm, (int) N);
                 // STRATA_DF_BRANCH: the query side (q and its norm/RoPE/rotation on side 0, the indexer query on side 1)
                 // beside the K/V side; the indexer query joins before the block scores, the query before attention
+                // --lora on attn_q / attn_k / attn_v: the adds follow the projections below (the branch's q has none)
+                const int64_t lq = strata::kernels::lora().slot(strata::kernels::LoraTarget::kAttnQ, l),
+                              lk = strata::kernels::lora().slot(strata::kernels::LoraTarget::kAttnK, l),
+                              lv = strata::kernels::lora().slot(strata::kernels::LoraTarget::kAttnV, l);
+                const bool qkv_lora = strata::kernels::lora().covers(lq);
 #ifdef STRATA_WITH_LOOP
-                const bool qbr = br && qb && !has_qsa_l;
+                const bool qbr = br && qb && !has_qsa_l && !qkv_lora;
 #else
-                const bool qbr = br && qb;
+                const bool qbr = br && qb && !qkv_lora;
 #endif
                 if (qbr) {
                     fork(0);
@@ -2650,6 +2655,7 @@ bool Verifier::record_window(int T, cudaStream_t cs, std::string& err) {
                         loop_lora_add(xm, (int) N, qfull_ + (size_t) tb * NH * 2 * HD, (int) (NH * 2 * HD), pass, l,
                                       LoopTarget::kQsaQ, n, ns);
 #endif
+                    strata::kernels::lora_apply(lq, xm, N, n, qfull_ + tb * NH * 2 * HD, NH * 2 * HD, ns);   // --lora
                     if (qb) {
                         if (fuse_nr) {   // the q/gate split reads q straight out of the q|gate rows (stride 2 * HD)
                             native_qsa_rms_norm_rope(qfull_ + tb * NH * 2 * HD, (int) (2 * HD), (const float*) wqn->data,
@@ -2709,6 +2715,8 @@ bool Verifier::record_window(int T, cudaStream_t cs, std::string& err) {
                                   LoopTarget::kQsaV, n, cs);
                 }
 #endif
+                strata::kernels::lora_apply(lk, xm, N, n, kcur_ + tb * NKV * HD, NKV * HD, cs);   // --lora
+                strata::kernels::lora_apply(lv, xm, N, n, vcur_ + tb * NKV * HD, NKV * HD, cs);   // --lora
                 if (qb) norm_rope(kcur_ + tb * NKV * HD, wkn, (int) (n * NKV), (int) HD, pos_k + tb * NKV);
                 else for (int t = tb; t < te; ++t) norm_rope(kcur_ + t * NKV * HD, wkn, (int) NKV, (int) HD, pos_ + t * NH);
                 if (st.kv_rot) {   // K and V rotated before they are stored (kv_q4.hpp)
